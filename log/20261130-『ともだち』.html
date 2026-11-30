@@ -1,0 +1,4369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width"/>
+    <title>ともだち</title>
+    <style data-meta="avatar">
+        .avatar-area {
+            width: 56px;
+            height: 56px;
+            min-width: 56px;
+            display: flex;
+            justify-content: left;
+            align-items: center;
+        }
+
+        .avatar {
+            display: block;
+            width: 40px;
+            height: 40px;
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        
+    </style>
+    <style data-meta="layout">
+
+        :root {
+            --body-background: #424242;
+            --side-bar-background: #424242;
+            --header-background: #4d4d4d;
+            --strong-text-color: #FFF;
+            --rgb-text: 255;
+            --rgb-shadow: 0;
+            --tab-items-height: 150px;
+            --user-items-height: 250px;
+        }
+
+        body {
+            padding: 0;
+            margin: 0;
+            font-family: -apple-system, "BlinkMacSystemFont", "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+            background-color: var(--body-background);
+            overflow-x: hidden;
+            height: 100%;
+            width: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        * {
+            -webkit-box-sizing: border-box;
+            -moz-box-sizing: border-box;
+            box-sizing: border-box
+        }
+
+        .root {
+            display: flex;
+            height: 100%;
+        }
+
+        .side-bar {
+            width: 300px;
+            height: 100%;
+            position: fixed;
+            z-index: 100;
+            background-color: var(--side-bar-background);
+            border-right: 1px solid rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.12);
+            overflow-y: auto;
+        }
+
+        .side-bar hr {
+            border: none;
+            height: 1px;
+            margin: 0;
+            flex-shrink: 0;
+            background-color: rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.12);
+        }
+
+        header {
+            background-color: var(--header-background);
+            height: 64px;
+            position: fixed;
+            padding-left: 24px;
+            box-shadow: 0px 2px 4px -1px rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.2), 0px 4px 5px 0px rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.14), 0px 1px 10px 0px rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.12);
+            display: flex;
+            align-items: center;
+        }
+
+        header h1 {
+            font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+            font-size: 1.17em;
+            font-weight: 300;
+            color: var(--strong-text-color);
+            margin: 0;
+        }
+
+        main {
+            position: absolute;
+        }
+
+        .messages-list {
+            margin-top: 64px;
+            margin-bottom: 0px;
+            padding: 8px 0px;
+        }
+
+        /* mobile */
+        @media (max-width: 960px) {
+            .side-bar {
+                left: 0;
+                transform: translateX(-300px);
+                visibility: hidden;
+                transition: 225ms;
+                border-right: none;
+                box-shadow: 0px 8px 10px -5px rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.20), 0px 16px 24px 2px rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.14), 0px 6px 30px 5px rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.12);
+            }
+
+            header {
+                width: 100%;
+            }
+
+            main {
+                width: 100%;
+            }
+
+            .messages-list {
+                width: 100%;
+            }
+
+            #drawer-open:checked ~ .side-bar {
+                transform: none;
+                visibility: visible;
+            }
+
+            .main-cover {
+                transition: 225ms;
+            }
+
+            #drawer-open:checked ~ .main-cover {
+                height: 100%;
+                width: 100%;
+                position: fixed;
+                z-index: 1;
+                background-color: rgba(var(--rgb-shadow), var(--rgb-shadow), var(--rgb-shadow), 0.5);
+            }
+        }
+
+        /* pc */
+        @media (min-width: 960px) {
+            header {
+                width: calc(100% - 300px);
+            }
+
+            main {
+                width: calc(100% - 300px);
+                margin-left: 300px;
+            }
+        }
+    </style>
+    <style data-meta="menu">
+        .menu-root {
+            padding: 8px 0px;
+        }
+
+        .accordion-input {
+            display: none;
+        }
+
+        .accordion-label {
+            padding: 8px 16px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+        }
+
+        .accordion-label-fonts {
+            font-size: 1rem;
+            font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+            font-weight: 300;
+            line-height: 1.5;
+            letter-spacing: 0.00938em;
+            color: var(--strong-text-color);
+            margin: 0;
+            width: 243px;
+        }
+
+        .accordion-items:not(:checked) {
+            height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: 300ms;
+        }
+
+        #accordion-menu-tab:checked ~ #tab-items {
+            height: var(--tab-items-height);
+            overflow: visible;
+            opacity: 1;
+        }
+
+        #accordion-menu-user:checked ~ #user-items {
+            height: var(--user-items-height);
+            overflow: visible;
+            opacity: 1;
+        }
+
+        #accordion-menu-tab:checked ~ #tab-items {
+            height: var(--tab-items-height);
+            overflow: visible;
+            opacity: 1;
+        }
+
+        .accordion-item {
+            padding: 4px 16px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .accordion-item-fonts {
+            font-size: 0.875rem;
+            font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+            font-weight: 300;
+            line-height: 1.43;
+            letter-spacing: 0.01071em;
+            color: var(--strong-text-color);
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .button-elements {
+            transition: 150ms;
+            cursor: pointer;
+        }
+
+        .button-elements:hover {
+            background-color: rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.08);
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            height: 64px;
+            padding-left: 24px;
+        }
+    </style>
+    <style data-meta="checkbox">
+        .accordion-items input[type="checkbox"] {
+            cursor: pointer;
+            display: inline-block;
+            position: relative;
+            padding-left: 25px;
+            padding-right: 10px;
+        }
+
+        .accordion-items input[type="checkbox"]::before {
+            content: "";
+            position: absolute;
+            box-sizing: border-box;
+            width: 20px;
+            height: 20px;
+            margin-top: -10px;
+            left: 0;
+            top: 50%;
+            border: 2px solid;
+            border-color: rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.7); /* 枠の色変更 お好きな色を */
+            border-radius: 3px;
+            background-color: var(--side-bar-background);
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, .1), 0 0 0 rgba(203, 34, 237, .2);
+            -webkit-transition: all .275s;
+            transition: all .275s;
+        }
+
+        .accordion-items input[type="checkbox"]:checked::after {
+            content: "";
+            position: absolute;
+            display: block;
+            box-sizing: border-box;
+            width: 15px;
+            height: 7px;
+            margin-top: -6px;
+            top: 50%;
+            left: 3px;
+            transform: rotate(-45deg);
+            border-bottom: 3px solid;
+            border-left: 3px solid;
+            border-color: rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.7);
+        }
+    </style>
+    <style data-meta="icons">
+        .hamburger-icon {
+            display: flex;
+            height: 48px;
+            width: 48px;
+            justify-content: center;
+            align-items: center;
+            z-index: 90;
+            cursor: pointer;
+            padding: 12px;
+            margin-left: -12px;
+            margin-right: 16px;
+            border-radius: 24px;
+        }
+
+        .hamburger-icon span,
+        .hamburger-icon span:before,
+        .hamburger-icon span:after {
+            content: '';
+            display: block;
+            height: 2px;
+            width: 18px;
+            background-color: var(--strong-text-color);
+            position: absolute;
+        }
+
+        .hamburger-icon span:before {
+            bottom: 5px;
+        }
+
+        .hamburger-icon span:after {
+            top: 5px;
+        }
+
+        .cancel-icon {
+            display: flex;
+            height: 48px;
+            width: 48px;
+            justify-content: center;
+            align-items: center;
+            z-index: 110;
+            cursor: pointer;
+            padding: 12px;
+            margin-left: -12px;
+            margin-right: 16px;
+            border-radius: 24px;
+        }
+
+        .cancel-icon span,
+        .cancel-icon span:before {
+            content: '';
+            height: 2px;
+            width: 18px;
+            background-color: var(--strong-text-color);
+            position: absolute;
+            transform: rotate(45deg);
+        }
+
+        .cancel-icon span:before {
+            transform: rotate(-90deg);
+        }
+
+        @media (min-width: 960px) {
+            .hamburger-icon {
+                display: none;
+            }
+
+            .cancel-icon {
+                display: none;
+            }
+        }
+    </style>
+    <style data-meta="message-item">
+        .message-item {
+            border-bottom: 1px solid rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.12);
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .message-item .tab-area {
+            width: 56px;
+            min-width: 56px;
+        }
+
+        .message-item .tab-area .tab-text {
+            font-size: 0.75rem;
+            font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+            font-weight: 300;
+            line-height: 1.66;
+            letter-spacing: 0.03333em;
+            color: #888888;
+            max-width: 50px;
+            word-break: break-word;
+        }
+
+        .message-item .message-area {
+            margin: 6px 0px;
+        }
+
+        .message-item .message-area .message-user-text {
+            font-size: 1rem;
+            font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+            font-weight: 300;
+            line-height: 1.5;
+            letter-spacing: 0.00938em;
+            word-break: break-word;
+            margin: 0;
+        }
+
+        .message-item .message-area .message-content-text {
+            font-size: 0.85rem;
+            font-family: "Roboto", "Helvetica", "Arial", sans-serif;
+            font-weight: 300;
+            line-height: 1.43;
+            letter-spacing: 0.01071em;
+            color: rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.9);
+            word-break: break-word;
+            margin: 0;
+        }
+
+        .message-item .message-area .roll-result {
+            color: rgba(var(--rgb-text), var(--rgb-text), var(--rgb-text), 0.7);
+            margin-left: 8px;
+        }
+    </style>
+
+    <script>
+        const showHide = (checkbox) => {
+            const targetMessages = document.getElementsByClassName(checkbox.id)
+            for (let i = 0; i < targetMessages.length; i++) {
+                const message = targetMessages[i]
+                const contexts = message.className.split(' ')
+                let checked = checkbox.checked
+                contexts.forEach((context) => {
+                    const contextCheckbox = document.getElementById(context)
+                    if (contextCheckbox) {
+                        checked &= contextCheckbox.checked
+                    }
+                })
+                message.style.display = checked ? '' : 'none'
+            }
+        }
+    </script>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache">
+<style>* { font-family: sans-serif !important; }</style>
+<script src="norobot.js"></script>
+<script>if (!window.location.href.includes("forceReloaded")) { const sep = window.location.href.includes("?") ? "&" : "?"; window.location.href = window.location.href + sep + "forceReloaded=1"; }</script>
+</head>
+<body>
+<div class="root">
+    <input id="drawer-open" class="accordion-input" type="checkbox">
+    <nav class="side-bar">
+        <div class="menu-header">
+            <label for="drawer-open" class="cancel-icon button-elements">
+                <span></span>
+            </label>
+        </div>
+        <hr>
+        <div class="menu-root">
+            <!-- users -->
+            <input id="accordion-menu-user" class="accordion-input" type="checkbox" checked="checked">
+            <label for="accordion-menu-user" class="accordion-label button-elements">
+                <span class="accordion-label-fonts">Users</span>
+            </label>
+            <div id="user-items" class="accordion-items">
+                <label for="user-■" class="accordion-item button-elements">
+                    <div style="width: 56px;">
+                        <input id="user-■" onclick="showHide(this)" type="checkbox" checked="checked">
+                    </div>
+                    <span class="accordion-item-fonts">■</span>
+                </label>
+                <label for="user-シトロン" class="accordion-item button-elements">
+                    <div style="width: 56px;">
+                        <input id="user-シトロン" onclick="showHide(this)" type="checkbox" checked="checked">
+                    </div>
+                    <span class="accordion-item-fonts">シトロン</span>
+                </label>
+                <label for="user-少年" class="accordion-item button-elements">
+                    <div style="width: 56px;">
+                        <input id="user-少年" onclick="showHide(this)" type="checkbox" checked="checked">
+                    </div>
+                    <span class="accordion-item-fonts">少年</span>
+                </label>
+                <label for="user-レモネー" class="accordion-item button-elements">
+                    <div style="width: 56px;">
+                        <input id="user-レモネー" onclick="showHide(this)" type="checkbox" checked="checked">
+                    </div>
+                    <span class="accordion-item-fonts">レモネー</span>
+                </label>
+                <label for="user-マールム" class="accordion-item button-elements">
+                    <div style="width: 56px;">
+                        <input id="user-マールム" onclick="showHide(this)" type="checkbox" checked="checked">
+                    </div>
+                    <span class="accordion-item-fonts">マールム</span>
+                </label>
+
+            </div>
+        </div>
+    </nav>
+    <label for="drawer-open" class="main-cover"></label>
+    <main>
+        <header>
+            <!-- hamburger button -->
+            <label for="drawer-open" class="hamburger-icon button-elements">
+                <span></span>
+            </label>
+            <h1>ともだち</h1>
+        </header>
+        <div class="messages-list">
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            病弱なウェディの少年・シトロン。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ある豪雨の日、行商に出かけていたシトロンの父・マールムが、シトロンと同じ年頃の、全身傷だらけになった少年を連れ帰って来た。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            シトロンは傷だらけの少年のために何かしたいと思うが、自分にできることはただそばにいることしかない。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            それだけのことしかできずとも、せめてそうしたい。そう考えたシトロンは、少年のそばにいることにした。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            シトロンの両親は応急処置を施し、ヴェリナード城下町から医者も呼んだ。医者曰く、安静にしていれば命に別状はないらしい。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            安堵するシトロンだったが、少年が意識を取り戻すことはないまま夜になった。シトロンにとってはもう、寝なければいけない時間だ。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「オレ、今日ここで寝るっ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            少年が眠っているベッドのそばに置いた椅子に、どすんと座る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「それはだめよ～、ちゃーんとベッドであったかくして寝ないとまた熱が出ちゃうわ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「じゃあ上着着る」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「でもだめ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「じゃあ湯たんぽ使う。毛布二枚かぶる！　それならどーだっ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「シトロンがこの子のそばにいたいって思ってる超優しい子なのは、ママとしてもめちゃくちゃ嬉しいんだけど～……それでシトロンが体調悪くなっちゃったら心配だもの。だからだめよ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「分からず屋～～っ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「それに、あんまり大きい声出したらこの子がゆっくり休めなくなっちゃうわよ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「うっ……それは、そう……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            眠っている少年を、見る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「……わかったよ。ちゃんと部屋に戻る」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「うん、えらいわね。また明日、起きてから会いに来たらいいわ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            しゃがみこみ、少年の耳元で小さく囁く。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「うるさくして、ごめんな。また明日、会いに来るからな。おやすみ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「…………」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            ささやかな呼吸をしながら、静かに眠っている。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ◇　◆　◇
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            数時間が経ち、深夜、シトロンの部屋。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （眠れない……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （あいつ、だいじょぶかな。もし今目が覚めてたら……真っ暗な中で、一人ぼっちで、怖くて、寂しい気持ちに……なるんじゃないかな）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （……よし）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            ベッドを抜け出し、そっと部屋から出る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （後で怒られるだろうし、夜の廊下……暗くて、めっちゃヤだけど……！　でも、行く！）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            階段を降りていき、少年の眠っている部屋へと向かう。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            部屋の前まで辿り着き、静かにドアを開けて様子を窺う。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……う、ぁ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            少年の苦し気な声を聞き、慌てて部屋の中に入る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「だいじょぶか……！？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ぐ……うぅっ……！　はぁっ、はぁ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            目を閉じたまま、眉間に強く皺を寄せて魘されている。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （寝てはいる、みたいだけど……すっごい苦しそうだ……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （……だめって、言われたけど……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            ベッドのそばにしゃがみこんでから、少年の手にそっと自分の手を重ねる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「痛いよな……苦しいよな。心細いよな。でも、だいじょぶ……きっと……いや……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「絶対、だいじょぶになるからな……一人じゃないからな」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ぅ……ん、ぅ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            苦しそうにしていた表情が徐々に落ち着いていき、静かな呼吸音になっていく。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （あ……よかった……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            少年の寝顔をじっと見つめ、そのうち……少しずつ瞼が重くなっていった。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ◇　◆　◇
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            ゆっくりと、目を開ける。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （あれ、オレ寝てたんだ……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            いつの間にかベッドのそばで座ったまま眠ってしまっていたらしいが、寒さは感じない。見ると、厚手の毛布が二枚かぶせられていた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （あ、パパかママがかけてくれたのか……パパだな、多分。部屋に戻されなくて、よかった）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            そっと立ち上がり、少年が穏やかに眠っているのを確認してから、小さな声で言う。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「おはよ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            ぼんやりと目を開ける。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「！！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「…………」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            手の温もりを感じて、静かに見つめる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「わ、お……おはよっ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ちょ、ちょっと待ってろよ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            慌てて部屋から飛び出し、大声で叫ぶ。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「パパーーーっ、ママーーーっ！！　起きたーーー！！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            離れた手を追うように、その姿を見つめ続ける。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ◇　◆　◇
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-マールム">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            マールム
+                        </p>
+                        <p class="message-content-text">
+                            「えっと、まずは……君の名前を教えてくれるかな？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-マールム">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            マールム
+                        </p>
+                        <p class="message-content-text">
+                            少年と目を合わせ、尋ねる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            相手の目を見る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「パパとか、ママとか、家族のことはわかるかしら？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            隣にいる人を見る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん～、わかんないみたいだな」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-マールム">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            マールム
+                        </p>
+                        <p class="message-content-text">
+                            「そうか……それじゃあ、どうにかして調べるしかないな……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「お城で確認してもらったほうが良さそうね」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-マールム">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            マールム
+                        </p>
+                        <p class="message-content-text">
+                            「そうだね、それじゃあこれからさっそくヴェリナード城下町に……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            シトロンの両親は打ち合わせながら、部屋から出ていく。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「…………」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            部屋から出ていく二人を、少し眉を下げながら見つめる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「だいじょぶだいじょぶ。怒ってんじゃないよ。お前がちゃんと家に帰れるように、頑張るんだってさ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            ぼんやりとしたまま、表情が元に戻る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            ゆっくりと体を起こそうとして、全身にズキリと痛みが走る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ぐ、うっ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「うわっ、動いたら痛いぜ！　じっとしてな、じーっと」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ぁ……あ、ぁ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            口をぱく、ぱくとさせながら怯えた表情に変わっていく。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「痛いの、嫌だよな。つらいよな……でも、絶対治るから、な」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            目をぱち、ぱちとさせながらその姿を見つめる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「オレ、シトロンっていうんだ。お前が元気になるまで、ずっと一緒にいるよ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            目線を合わせ、再び手を重ねながら言う。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「あ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「あっ、触るの、痛くないか！？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「…………」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            指先をほんのわずかに動かし、ささやかにその手を握り返す。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「あ……へへ。痛くないなら、よかった」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「あのさ！　じーっと寝てるだけなのってつまんないじゃん？　だから、寝ててもできる遊び、一緒にしようぜ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「本読んだりとか、オレが歌うの聞いとくとか！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            笑顔で話すシトロンの様子を見つめながら、指先をふに、と動かす。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「いっぱい楽しいこと一緒にやってたらさ、絶対すぐ元気になるよ。病は気からって言うし！　ん？　いや、病気じゃなくて怪我かー……まあ怪我もすぐ良くなる！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「だから、さ。オレと……と、友達になろーぜ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……とも、だち……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「！　う、うん。そう、友達！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ともだち…………？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「一緒に遊んだり、喋ったりする、仲良しのことだよ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （……これ、おっけーってこと？　か？）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            何かを言おうとして、うまく話せずに眉を下げる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん、どした……？　い、イヤだったか？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            シトロンが悲しそうな顔をしたのを見て、より辛そうな表情に変わる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「あ、や……だ、だいじょぶ。やっぱなんでもない！　早く治るように、しっかり休んだ方がいいかも……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            立ち上がり、ゆっくり休めるように部屋から出ようとする。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「あっ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            繋いでいた手が離れたことに気付き、無理やり腕を伸ばして、シトロンの手を握る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ぅ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            痛みに耐えながら、必死に手を握り続ける。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「あ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「仲良しでいたいって、思ってくれてるんだ。すぐわかんなくって、ごめんな」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            握られた手を、優しく握り返す。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ぁ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            温もりを噛みしめながら、シトロンの目を見つめる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「これから、いっぱい一緒に遊ぼう！　オレ、いろいろ本とか持ってくるからさ、ちょっとだけ待っててくれるか？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん！　すぐ戻ってくるから！　追いかけてきちゃだめだからなー！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            慌てながら、自分の部屋へといったん戻っていく。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            ぱたぱたと走っていくシトロンの姿を見つめる。温かくなった指先を小さく動かしながら、ベッドの上でちゃんと待ち続けた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ◇　◆　◇
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            それからシトロンは約束通りすぐに戻り、少年のために簡単な絵本を読んだり、歌を歌って聞かせたりした。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            シトロンは、ずっと少年のそばにいた。さすがにそこで毎日寝泊りするのは両親に許可されなかったため、寝るときは自分の部屋に戻っていたが、しっかり早寝早起きをして、起きている間はずっと彼と一緒にいたのだ。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            少年はどうやら快復が早い体質だったらしく、数日もするうちに手だけなら自由に動かせるようになった。絵を描いたり、簡単なトランプゲームをしたりと、二人はいろいろな遊びを一緒に行った。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「えーっ、これなんだぁ！？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            少年の描いた絵を上下左右にくるくると回しながら、考え込む。考えているうち、なんだか頭が痛くなってきた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「もーギブアップ！　オレが描いたのが『お菓子』じゃん？　これなに？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん～……ふふっ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            黄色のクレヨンで描かれたぐにゃぐにゃの複数の丸とシトロンを見ながら、得意げに口を開く。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「『シトロン』」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「えーー！？　オレはもっとかっこいいし、『ン』がついてるじゃん！　だからお前の負けーっ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「あっ……！！　あ～～……まけ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            シトロンと絵のシトロンを交互に見ながら、もどかしそうに耳ヒレをぱたぱたさせる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「いいか？　オレはもっと～こう！　髪の毛とかばしっとしてて～……こう！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            ぐにゃぐにゃの複数の丸の横に、やたらきりっとしたトゲトゲの自画像を描く。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ん～……？　ううん……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            色とヒレ以外シトロンとは何もかもが違う絵を見て、首を横に振る。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ぐ～……まあ確かにさすがにちょっと盛りすぎてるかもな……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ふふっ……シトロン、こっち」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            自分の描いたシトロンを自信満々に指さす。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「絶対オレはもっとかっこいいのに～……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            唇を尖らせつつ、テーブルに突っ伏した。テーブルがひんやりとしてなんだか心地いい。少年の顔を見上げ、その表情が笑顔なのを見て、思わず口元を綻ばせる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん、へへ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「んじゃ、もう一回最初っから……って黄色のクレヨンだいぶ短くなってる。取ってくるから、ちょっと待っててな」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「きいろ……。うん、ありがとう」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ん」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            立ち上がった、瞬間。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            ぐわんと、視界が揺れた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ぁ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            全身から、力が抜ける。シトロンはそのまま意識を失い、その場に倒れてしまった。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「！！　シトロンっ……！！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ◇　◆　◇
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「っ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            勢いよく、両目を開ける。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            見慣れた、自分の部屋の天井が見えた。どうやらベッドまで運ばれたらしい。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （黄色のクレヨン、持ってってやらなきゃなのに……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            起き上がろうとするも、全身が重い。頭ががんがんと痛む。慣れたその嫌な感覚に、どうやら完全に体調を崩したようだと自覚する。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （ずっと一緒にいるって、言ったのに……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （オレ、約束破って……たぶんあいつ、心細くなっちゃってるよな……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            少年が自分を引き留めてきた時の悲しげな表情を思い出し、きゅっと胸が痛む。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （それとも……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （約束破る友達はいやだって、嫌われた、かな……？）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            身体にのしかかる気怠さはシトロンの心まで蝕んでいき、思考を鈍らせる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （はじめてできた、友達なのに……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            視界がぼやけ、目の淵から涙が零れて流れていった。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            その時、部屋の扉が開かれる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「あっ、シトロン……！　目が覚めたのね！　よかった、みんな超心配してたのよ～……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            手に持っていた新品のタオルの山をテーブルに置き、シトロンのベッドのそばにある椅子に腰かける。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「あらあら、一人にしてごめんね！　替えのタオルを取りに行ってて……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「マ、ママ……どうしよう、オレ……友達、悲しませて……きらわれ、る、かも……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「えっ……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「約束、したのに……一緒に、いれなく……っ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「あぁ、大丈夫よ！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「あの子、シトロンのことすっごく心配してて……ベッドから出てここまで来ようとしてたくらい！　怪我がひどくなっちゃうからもちろん止めたけどね？　あの子にシトロンが嫌われるなんて、マジで絶対ないわ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「あの子から、シトロンにお届け物があるの。これなんだけど……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            新品のタオルの上に載せていた、一枚の画用紙をシトロンに手渡す。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            そこには、倒れる前にも見た、黄色のクレヨンで描かれた複数のぐにゃぐにゃの丸があった。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            だが、前見た時とは違い、目が描かれているであろう場所には、丸ではなく小さなアーチが描かれていた。この絵はおそらく『笑顔のシトロン』だ。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            そしてその絵の上には、拙いながらに力強く書かれた『ともだち』の字が綴られていたのだ。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「あ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            胸の奥が、ぎゅっと熱くなる。熱を帯びた全身よりも、もっと強く熱く。シトロンは、貰った手紙が曲がらないよう優しく抱きしめた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            （よかった……ほんとに、よかった……）
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「…………あのさ、ママ……。返事描きたいからさ……ちょっとだけ、絵描いてもいい？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「うん、いいわよ。でも──」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「無茶はしない。わかってるよ。すぐ描いて、ちゃんと寝るから……だって、早く治したいからな」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「ふふ、言うまでもないわね。じゃあ……はい、どうぞ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            画用紙とクレヨンをシトロンに渡す。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            「ありがと」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-シトロン">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #ffe661;" class="message-user-text">
+                            シトロン
+                        </p>
+                        <p class="message-content-text">
+                            ベッドに腰かけたまま、ベッドに備え付けられているテーブルを出し、絵を描きはじめる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            ◇　◆　◇
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「…………」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            部屋の扉をじっと見つめながら、動くようになった腕を扉の方へ伸ばしては引っ込めて、また伸ばしては引っ込めてを繰り返している。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            言いつけを破って少しだけ足先を動かそうとした途端、ツンと張った痛みが走り、立ち上がることを諦めた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「シトロン…………」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            その時、部屋の扉が開かれる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「！　シトロンっ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「ごめんね～、シトロンじゃないのよ～」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「あ……」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            深く肩を落とし、落ち込んだ表情を見せる。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「でもね！　シトロンにお手紙、届けてきたわよ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            「そして、これ。シトロンからのお返事よ」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-レモネー">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            レモネー
+                        </p>
+                        <p class="message-content-text">
+                            画用紙を渡す。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「あっ……！！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            そこには、トゲトゲしていない、ちゃんと本人に似たシトロンの絵と、その隣に銀髪の少年が並んでいる絵が描かれていた。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-■">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #888888;" class="message-user-text">
+                            ■
+                        </p>
+                        <p class="message-content-text">
+                            二人とも笑顔を浮かべており、その間には『ともだち』と綺麗な字で書かれている。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「シトロン……！　……と……？」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            笑顔のシトロンの隣で笑っている銀髪の少年を不思議そうに眺めていると、視界の端に自身の銀色の髪の毛が映り込んだ。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            生まれて初めて見た自分の姿は、すごく楽しそうで。それは隣に描かれているシトロンのおかげなのだと感じて、思わず胸がいっぱいになった。
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-main user-少年">
+                <div class="message-item">
+                    <div class="tab-area">
+                        <span class="tab-text">main</span>
+                    </div>
+
+                    <div class="message-area">
+                        <p style="color: #d8ecec;" class="message-user-text">
+                            少年
+                        </p>
+                        <p class="message-content-text">
+                            「ふふっ……ともだちっ……！」
+                            
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+</body>
+</html>
